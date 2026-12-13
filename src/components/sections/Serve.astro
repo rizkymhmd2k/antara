@@ -44,7 +44,7 @@ const { theme = "light" } = Astro.props;
       <div class="serve-image-frame">
         {
           items.map((item, index) => (
-            <div class:list={["serve-image", { "is-active": index === 0 }]} data-serve-image>
+            <div class:list={["serve-image", { "is-active": index === 0, "serve-silhouette": item.image !== foundersImage }]} data-serve-image>
               <Image
                 src={item.image}
                 alt=""
@@ -78,7 +78,7 @@ const { theme = "light" } = Astro.props;
             <div class="serve-panel" id={`serve-panel-${index}`} data-serve-panel>
               <div class="serve-panel-inner">
                 <p>{item.body}</p>
-                <div class="serve-mobile-image">
+                <div class:list={["serve-mobile-image", { "serve-silhouette": item.image !== foundersImage }]}>
                   <Image
                     src={item.image}
                     alt={item.alt}
@@ -174,6 +174,17 @@ const { theme = "light" } = Astro.props;
     /* Crop the white margin baked into the portrait artwork. */
     transform: scale(1.1);
     transform-origin: center top;
+  }
+
+  /* Map the dark ink to the founder portrait's blue while keeping the paper white. */
+  .serve .serve-silhouette {
+    isolation: isolate;
+    background: #0131c5;
+  }
+
+  .serve-silhouette img {
+    filter: grayscale(1) contrast(1.85);
+    mix-blend-mode: screen;
   }
 
   .serve-pixels,
