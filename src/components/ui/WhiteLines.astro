@@ -24,8 +24,8 @@ const makePath = (index: number, inhale = 0) => {
   const t = index / (LINE_COUNT - 1);
   const back = 1 - t;
   // Fan the strands apart at the crests, keeping the descent into Who fixed.
-  const lift = inhale * (16 - 12 * t);
-  const dip = inhale * (4 + 9 * t);
+  const lift = inhale * (22 - 16 * t);
+  const dip = inhale * (6 + 12 * t);
 
   // Coordinates follow the reference's 700 × 312 composition. The right
   // crest folds back toward the bottom edge instead of exiting sideways.
@@ -151,7 +151,7 @@ const lines = Array.from({ length: LINE_COUNT }, (_, index) => ({
 
   @media (prefers-reduced-motion: no-preference) {
     .white-lines:not(.is-static) .white-lines__path {
-      animation: ribbon-breathe 20s ease-in-out infinite paused;
+      animation: ribbon-breathe 15s ease-in-out infinite paused;
     }
 
     .white-lines.is-visible:not(.is-static, .is-performance-static) .white-lines__path {
