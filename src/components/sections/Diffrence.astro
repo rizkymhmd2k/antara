@@ -110,10 +110,13 @@ const items = (await getCollection("difference-items"))
       track.style.transform = `translate3d(${translateX}px, 0, 0)`;
       const activePosition = progress * Math.max(0, cards.length - 1);
       const activeIndex = Math.round(activePosition);
-      cards.forEach(({ card, rotation, offsetY }, index) => {
-        const distance = Math.abs(index - activePosition);
+      cards.forEach(({ card, direction, rotation, offsetY }, index) => {
+        const relativePosition = index - activePosition;
+        const distance = Math.abs(relativePosition);
         const focus = 1 - Math.min(1, distance);
-        card.style.setProperty("--scroll-rotation", `${rotation * (1 - focus * 0.25)}deg`);
+        // Rock gently in opposite directions as cards pass through the center.
+        const tilt = Math.sin(Math.max(-1, Math.min(1, relativePosition)) * Math.PI / 2) * direction * 2;
+        card.style.setProperty("--scroll-rotation", `${rotation + tilt}deg`);
         card.style.setProperty("--card-y", `${offsetY - focus * 1.5}vh`);
         card.style.setProperty("--card-scale", String(1 + focus * 0.08));
         card.style.zIndex = String(100 - Math.round(distance * 10));

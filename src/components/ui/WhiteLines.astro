@@ -20,27 +20,30 @@ const data = content?.data as { anchorText: string };
 
 const LINE_COUNT = 18;
 
-const makePath = (index: number) => {
+const makePath = (index: number, inhale = 0) => {
   const t = index / (LINE_COUNT - 1);
   const back = 1 - t;
-  const drift = 0;
+  // Fan the strands apart at the crests, keeping the descent into Who fixed.
+  const lift = inhale * (16 - 12 * t);
+  const dip = inhale * (4 + 9 * t);
 
   // Coordinates follow the reference's 700 × 312 composition. The right
   // crest folds back toward the bottom edge instead of exiting sideways.
   return [
     // Reverse strand order across the neck to turn the ribbon edge-on.
     `M -20 ${40 + back * 62}`,
-    `C 55 ${133 - back * 14}, 125 ${77 + back * 37}, 205 ${95 + back * 35}`,
-    `C ${300 + drift} ${113 + back * 32}, ${293 + drift} ${207 + t * 53}, ${350 + drift} ${217 + t * 50}`,
-    `C ${408 + drift} ${229 + t * 55}, ${463 - drift} ${119 + t * 83}, ${552 - drift} ${122 + t * 78}`,
-    `C ${655 - drift} ${122 + t * 78}, ${650 + t * 84} ${242 + t * 10}, ${532 + t * 116} 330`,
-    `C ${414 + t * 148} ${418 - t * 10}, ${185 + drift + t * 75} ${399 + t * 22}, ${133 + drift + t * 60} ${465 + t * 17}`,
-    `C ${81 + drift + t * 45} ${531 + t * 12}, ${225 + t * 65} 598, ${430 + t * 80} 660`,
+    `C 55 ${133 - back * 14}, 125 ${77 + back * 37 - lift}, 205 ${95 + back * 35 - lift}`,
+    `C 300 ${113 + back * 32 - lift}, 293 ${207 + t * 53 + dip}, 350 ${217 + t * 50 + dip}`,
+    `C 408 ${229 + t * 55 + dip}, 463 ${119 + t * 83 - lift}, 552 ${122 + t * 78 - lift}`,
+    `C 655 ${122 + t * 78 - lift}, ${650 + t * 84} ${242 + t * 10}, ${532 + t * 116} 330`,
+    `C ${414 + t * 148} ${418 - t * 10}, ${185 + t * 75} ${399 + t * 22}, ${133 + t * 60} ${465 + t * 17}`,
+    `C ${81 + t * 45} ${531 + t * 12}, ${225 + t * 65} 598, ${430 + t * 80} 660`,
   ].join(" ");
 };
 
 const lines = Array.from({ length: LINE_COUNT }, (_, index) => ({
   d: makePath(index),
+  inhale: makePath(index, 1),
 }));
 ---
 
@@ -50,7 +53,6 @@ const lines = Array.from({ length: LINE_COUNT }, (_, index) => ({
   aria-hidden="true"
 >
   <div class="white-lines__layer">
-  <div class="white-lines__motion">
   <svg
     class="white-lines__svg"
     viewBox="0 0 700 312"
@@ -79,11 +81,14 @@ const lines = Array.from({ length: LINE_COUNT }, (_, index) => ({
     </defs>
     <g class="white-lines__ribbon" mask="url(#home-ribbon-mask)">
       {lines.map((line) => (
-        <path d={line.d} class="white-lines__path" />
+        <path
+          d={line.d}
+          class="white-lines__path"
+          style={`--inhale:path("${line.inhale}");`}
+        />
       ))}
     </g>
   </svg>
-  </div>
   </div>
   <p class="white-lines__anchor-text text-xs sm:text-sm">
     {data.anchorText.split("\n").map((line, index) => (
@@ -114,8 +119,7 @@ const lines = Array.from({ length: LINE_COUNT }, (_, index) => ({
   }
 
   /* Fade an HTML layer while keeping the masked SVG geometry unchanged. */
-  .white-lines__layer,
-  .white-lines__motion {
+  .white-lines__layer {
     position: absolute;
     inset: 0;
   }
@@ -139,33 +143,32 @@ const lines = Array.from({ length: LINE_COUNT }, (_, index) => ({
       will-change: opacity, translate;
     }
 
-    .white-lines:not(.is-static) .white-lines__motion {
-      animation: ribbon-drift 14s ease-in-out infinite alternate;
-      animation-play-state: paused;
-      transform-origin: center;
-    }
-
-    .white-lines.is-visible:not(.is-performance-static) .white-lines__motion {
-      animation-play-state: running;
-    }
-
     .white-lines.is-performance-static .white-lines__layer {
       translate: 0 0;
       will-change: auto;
     }
   }
 
-  @keyframes ribbon-drift {
-    from { transform: translate3d(-6px, -4px, 0) rotate(-0.25deg); }
-    to { transform: translate3d(6px, 4px, 0) rotate(0.25deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    .white-lines:not(.is-static) .white-lines__path {
+      animation: ribbon-breathe 20s ease-in-out infinite paused;
+    }
+
+    .white-lines.is-visible:not(.is-static, .is-performance-static) .white-lines__path {
+      animation-play-state: running;
+    }
+  }
+
+  @keyframes ribbon-breathe {
+    50% { d: var(--inhale); }
   }
 
   .white-lines__path {
     fill: none;
     stroke: url(#home-ribbon-depth);
     stroke-width: var(--white-lines-stroke);
-    stroke-linecap: round;
     vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
   }
 
   .white-lines__anchor-text {
@@ -243,7 +246,6 @@ const lines = Array.from({ length: LINE_COUNT }, (_, index) => ({
           ) / 10;
         if (offset !== lastOffset) {
           lastOffset = offset;
-          // Move the cached HTML layer, not the non-scaling SVG strokes.
           layer.style.translate = `0 ${offset}px`;
         }
       }
