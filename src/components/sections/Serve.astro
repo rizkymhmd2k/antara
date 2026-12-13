@@ -44,7 +44,7 @@ const { theme = "light" } = Astro.props;
       <div class="serve-image-frame">
         {
           items.map((item, index) => (
-            <div class:list={["serve-image", { "is-active": index === 0, "serve-silhouette": item.image !== foundersImage }]} data-serve-image>
+            <div class:list={["serve-image", { "is-active": index === 0 }]} data-serve-image>
               <Image
                 src={item.image}
                 alt=""
@@ -78,7 +78,7 @@ const { theme = "light" } = Astro.props;
             <div class="serve-panel" id={`serve-panel-${index}`} data-serve-panel>
               <div class="serve-panel-inner">
                 <p>{item.body}</p>
-                <div class:list={["serve-mobile-image", { "serve-silhouette": item.image !== foundersImage }]}>
+                <div class="serve-mobile-image">
                   <Image
                     src={item.image}
                     alt={item.alt}
@@ -165,6 +165,13 @@ const { theme = "light" } = Astro.props;
 
   .serve-image.is-active { opacity: 1; }
 
+  /* Screen the white paper over the same brand ink for every portrait. */
+  .serve-image,
+  .serve-mobile-image {
+    isolation: isolate;
+    background: var(--color-background);
+  }
+
   .serve-image img,
   .serve-mobile-image img {
     display: block;
@@ -174,15 +181,6 @@ const { theme = "light" } = Astro.props;
     /* Crop the white margin baked into the portrait artwork. */
     transform: scale(1.1);
     transform-origin: center top;
-  }
-
-  /* Map the dark ink to the founder portrait's blue while keeping the paper white. */
-  .serve .serve-silhouette {
-    isolation: isolate;
-    background: #0131c5;
-  }
-
-  .serve-silhouette img {
     filter: grayscale(1) contrast(1.85);
     mix-blend-mode: screen;
   }
@@ -268,7 +266,7 @@ const { theme = "light" } = Astro.props;
     .serve-rows::before, .serve-row::after { display: none; }
     .serve-title { font-size: clamp(1.4rem, 4vw, 1.85rem); }
     .serve-panel p { margin-right: 0; }
-    .serve-mobile-image { position: relative; display: block; max-width: 18rem; margin: 0 0 1.75rem; aspect-ratio: 1; overflow: hidden; border-radius: .35rem; background: white; }
+    .serve-mobile-image { position: relative; display: block; max-width: 18rem; margin: 0 0 1.75rem; aspect-ratio: 1; overflow: hidden; border-radius: .35rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
